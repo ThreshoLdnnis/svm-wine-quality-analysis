@@ -1,0 +1,302 @@
+{
+  "dataset": {
+    "source": "sklearn.datasets.fetch_openml(name='wine-quality-red')",
+    "n_samples": 1599,
+    "n_features": 11,
+    "feature_names": [
+      "fixed_acidity",
+      "volatile_acidity",
+      "citric_acid",
+      "residual_sugar",
+      "chlorides",
+      "free_sulfur_dioxide",
+      "total_sulfur_dioxide",
+      "density",
+      "pH",
+      "sulphates",
+      "alcohol"
+    ],
+    "n_pos": 855,
+    "n_neg": 744,
+    "n_train": 1279,
+    "n_test": 320,
+    "score_distribution": {
+      "3": 10,
+      "4": 53,
+      "5": 681,
+      "6": 638,
+      "7": 199,
+      "8": 18
+    }
+  },
+  "task1": [
+    {
+      "kernel_label": "Linear (线性核)",
+      "kernel": "linear",
+      "train_accuracy": 0.7451,
+      "test_accuracy": 0.7438,
+      "test_f1": 0.7485,
+      "train_time_ms": 36.18,
+      "n_support_vectors": 763
+    },
+    {
+      "kernel_label": "Poly (多项式核, d=3)",
+      "kernel": "poly",
+      "train_accuracy": 0.7967,
+      "test_accuracy": 0.7625,
+      "test_f1": 0.764,
+      "train_time_ms": 29.51,
+      "n_support_vectors": 861
+    },
+    {
+      "kernel_label": "RBF (高斯核)",
+      "kernel": "rbf",
+      "train_accuracy": 0.7936,
+      "test_accuracy": 0.7625,
+      "test_f1": 0.764,
+      "train_time_ms": 30.4,
+      "n_support_vectors": 777
+    }
+  ],
+  "task2": {
+    "C_range": [
+      0.01,
+      0.1,
+      1,
+      10,
+      100
+    ],
+    "gamma_range": [
+      0.001,
+      0.01,
+      0.1,
+      1,
+      10
+    ],
+    "cv_mean_accuracy_matrix": [
+      [
+        0.5348,
+        0.5348,
+        0.5348,
+        0.5348,
+        0.5348
+      ],
+      [
+        0.5348,
+        0.7342,
+        0.7428,
+        0.5348,
+        0.5348
+      ],
+      [
+        0.7326,
+        0.7459,
+        0.7576,
+        0.7576,
+        0.6388
+      ],
+      [
+        0.7373,
+        0.7576,
+        0.7615,
+        0.7498,
+        0.645
+      ],
+      [
+        0.7436,
+        0.76,
+        0.7498,
+        0.7498,
+        0.645
+      ]
+    ],
+    "cv_train_accuracy_matrix": [
+      [
+        0.5348,
+        0.5348,
+        0.5348,
+        0.5348,
+        0.5348
+      ],
+      [
+        0.5348,
+        0.7377,
+        0.7604,
+        0.5352,
+        0.5348
+      ],
+      [
+        0.7353,
+        0.7565,
+        0.8004,
+        0.9666,
+        1.0
+      ],
+      [
+        0.7436,
+        0.7711,
+        0.8645,
+        0.998,
+        1.0
+      ],
+      [
+        0.7566,
+        0.7957,
+        0.9449,
+        1.0,
+        1.0
+      ]
+    ],
+    "best_C": 10,
+    "best_gamma": 0.1,
+    "best_cv_accuracy": 0.7615,
+    "grid_search_time_s": 4.1,
+    "extreme_overfit_experiments": [
+      {
+        "case": "最优参数",
+        "C": 10,
+        "gamma": 0.1,
+        "train_accuracy": 0.8647,
+        "test_accuracy": 0.7719,
+        "generalization_gap": 0.0929,
+        "n_support_vectors": 730
+      },
+      {
+        "case": "极大 C (C=10000, γ=best)",
+        "C": 10000,
+        "gamma": 0.1,
+        "train_accuracy": 0.9992,
+        "test_accuracy": 0.7625,
+        "generalization_gap": 0.2367,
+        "n_support_vectors": 584
+      },
+      {
+        "case": "极大 γ (C=best, γ=10)",
+        "C": 10,
+        "gamma": 10,
+        "train_accuracy": 1.0,
+        "test_accuracy": 0.6625,
+        "generalization_gap": 0.3375,
+        "n_support_vectors": 1121
+      },
+      {
+        "case": "双极大 (C=10000, γ=10)",
+        "C": 10000,
+        "gamma": 10,
+        "train_accuracy": 1.0,
+        "test_accuracy": 0.6625,
+        "generalization_gap": 0.3375,
+        "n_support_vectors": 1121
+      }
+    ]
+  },
+  "task3": {
+    "best_C": 10,
+    "best_gamma": 0.1,
+    "train_time_ms": 40.94,
+    "train_accuracy": 0.8647,
+    "test_accuracy": 0.7719,
+    "test_f1": 0.7781,
+    "n_train_samples": 1279,
+    "n_support_vectors_total": 730,
+    "n_support_vectors_pos": 378,
+    "n_support_vectors_neg": 352,
+    "support_vector_ratio": 0.5708,
+    "n_free_sv": 308,
+    "n_bounded_sv": 422,
+    "confusion_matrix": [
+      [
+        119,
+        30
+      ],
+      [
+        43,
+        128
+      ]
+    ],
+    "classification_report": "              precision    recall  f1-score   support\n\n    普通酒 (-1)     0.7346    0.7987    0.7653       149\n    优质酒 (+1)     0.8101    0.7485    0.7781       171\n\n    accuracy                         0.7719       320\n   macro avg     0.7723    0.7736    0.7717       320\nweighted avg     0.7749    0.7719    0.7721       320\n",
+    "c_sweep_experiments": [
+      {
+        "C": 0.01,
+        "n_sv": 1192,
+        "sv_ratio": 0.932,
+        "train_acc": 0.5629,
+        "test_acc": 0.55
+      },
+      {
+        "C": 0.05,
+        "n_sv": 1020,
+        "sv_ratio": 0.7975,
+        "train_acc": 0.7467,
+        "test_acc": 0.7125
+      },
+      {
+        "C": 0.1,
+        "n_sv": 934,
+        "sv_ratio": 0.7303,
+        "train_acc": 0.7639,
+        "test_acc": 0.7375
+      },
+      {
+        "C": 0.5,
+        "n_sv": 804,
+        "sv_ratio": 0.6286,
+        "train_acc": 0.7889,
+        "test_acc": 0.75
+      },
+      {
+        "C": 1,
+        "n_sv": 780,
+        "sv_ratio": 0.6099,
+        "train_acc": 0.7975,
+        "test_acc": 0.7625
+      },
+      {
+        "C": 5,
+        "n_sv": 742,
+        "sv_ratio": 0.5801,
+        "train_acc": 0.8358,
+        "test_acc": 0.75
+      },
+      {
+        "C": 10,
+        "n_sv": 730,
+        "sv_ratio": 0.5708,
+        "train_acc": 0.8647,
+        "test_acc": 0.7719
+      },
+      {
+        "C": 50,
+        "n_sv": 688,
+        "sv_ratio": 0.5379,
+        "train_acc": 0.9109,
+        "test_acc": 0.7844
+      },
+      {
+        "C": 100,
+        "n_sv": 665,
+        "sv_ratio": 0.5199,
+        "train_acc": 0.9328,
+        "test_acc": 0.7781
+      },
+      {
+        "C": 500,
+        "n_sv": 616,
+        "sv_ratio": 0.4816,
+        "train_acc": 0.982,
+        "test_acc": 0.7812
+      }
+    ],
+    "pca_explained_variance_ratio": [
+      0.2805,
+      0.1706
+    ]
+  },
+  "figures": [
+    "fig1_eda_distribution.png",
+    "fig2_kernel_comparison.png",
+    "fig3_gridsearch_heatmap.png",
+    "fig4_c_vs_support_vectors.png",
+    "fig5_pca_decision_boundary.png"
+  ]
+}

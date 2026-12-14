@@ -1,0 +1,72 @@
+[
+  {
+    "scheme": "0. 作业基线 (StandardScaler + 粗网格)",
+    "cv_accuracy": 0.7615,
+    "train_accuracy": 0.8647,
+    "test_accuracy": 0.7719,
+    "test_precision_pos": 0.8101,
+    "test_recall_pos": 0.7485,
+    "test_f1_pos": 0.7781,
+    "note": "C=10, gamma=0.1 (5折CV)"
+  },
+  {
+    "scheme": "1. 精细化网格搜索 (StandardScaler + 10折CV)",
+    "cv_accuracy": 0.771,
+    "train_accuracy": 0.903,
+    "test_accuracy": 0.7562,
+    "test_precision_pos": 0.7657,
+    "test_recall_pos": 0.7836,
+    "test_f1_pos": 0.7746,
+    "note": "C=1, gamma=0.5"
+  },
+  {
+    "scheme": "2. 偏态分布校正 (Yeo-Johnson + 精细调参)",
+    "cv_accuracy": 0.7748,
+    "train_accuracy": 0.9765,
+    "test_accuracy": 0.775,
+    "test_precision_pos": 0.7513,
+    "test_recall_pos": 0.8655,
+    "test_f1_pos": 0.8043,
+    "note": "C=1, gamma=0.8"
+  },
+  {
+    "scheme": "3. 分位数正态变换 (Quantile-Normal + 精细调参)",
+    "cv_accuracy": 0.7756,
+    "train_accuracy": 0.9421,
+    "test_accuracy": 0.775,
+    "test_precision_pos": 0.7895,
+    "test_recall_pos": 0.7895,
+    "test_f1_pos": 0.7895,
+    "note": "C=2, gamma=0.3"
+  },
+  {
+    "scheme": "4. 领域化学特征工程 + Yeo-Johnson + 调参",
+    "cv_accuracy": 0.7897,
+    "train_accuracy": 0.9726,
+    "test_accuracy": 0.8031,
+    "test_precision_pos": 0.8068,
+    "test_recall_pos": 0.8304,
+    "test_f1_pos": 0.8184,
+    "note": "18维特征, C=2, gamma=0.3"
+  },
+  {
+    "scheme": "5. 多视角 SVM 软投票集成 (4-SVM Ensemble)",
+    "cv_accuracy": 0.7874,
+    "train_accuracy": 0.9593,
+    "test_accuracy": 0.8063,
+    "test_precision_pos": 0.8114,
+    "test_recall_pos": 0.8304,
+    "test_f1_pos": 0.8208,
+    "note": "融合4种特征空间视角的概率预测"
+  },
+  {
+    "scheme": "6. Bagging-SVM (Yeo-Johnson + 25 个子模型)",
+    "cv_accuracy": 0.7623,
+    "train_accuracy": 0.9539,
+    "test_accuracy": 0.7656,
+    "test_precision_pos": 0.7424,
+    "test_recall_pos": 0.8596,
+    "test_f1_pos": 0.7967,
+    "note": "Bootstrap 聚合降低边界方差"
+  }
+]

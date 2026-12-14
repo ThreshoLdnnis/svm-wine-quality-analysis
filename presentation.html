@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算机实践三：支持向量机（SVM）大作业汇报演示</title>
+  <style>
+    :root {
+      --wine: #8c1d2c;
+      --wine-dark: #5c101b;
+      --wine-soft: #f9ecee;
+      --navy: #14365d;
+      --teal: #0a7e8c;
+      --amber: #c96a08;
+      --ink: #1e242b;
+      --muted: #5a6573;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dfe5ed;
+      --shadow: 0 10px 30px rgba(20, 54, 93, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* 顶部导航条 */
+    .topbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--wine), #d94c5f);
+      box-shadow: 0 0 0 4px var(--wine-soft);
+    }
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nav-pill {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .nav-pill:hover { background: #edf1f7; color: var(--navy); }
+    .nav-pill.active {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(20, 54, 93, 0.2);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.18s;
+    }
+    .btn:hover { background: #eef3f9; border-color: #b7c6d8; }
+    .btn-primary {
+      background: var(--wine);
+      color: #fff;
+      border-color: var(--wine);
+    }
+    .btn-primary:hover { background: var(--wine-dark); }
+
+    .progress-track {
+      height: 3px;
+      background: #e2e8f0;
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--wine));
+      width: 14.28%;
+      transition: width 0.3s ease;
+    }
+
+    /* 主舞台 */
+    .stage {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+    .slide {
+      display: none;
+      animation: fadeUp 0.28s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 封面 Hero */
+    .hero {
+      background: linear-gradient(135deg, #102a48 0%, #1c3d66 55%, #6e1524 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 52px 48px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(16, 42, 72, 0.22);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: -80px;
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: 38px;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+    .hero p {
+      font-size: 16px;
+      color: rgba(255,255,255,0.86);
+      max-width: 780px;
+      line-height: 1.75;
+      margin-bottom: 32px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .kpi-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      padding: 18px 20px;
+      backdrop-filter: blur(6px);
+    }
+    .kpi-val { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .kpi-label { font-size: 13px; color: rgba(255,255,255,0.82); }
+
+    .roadmap {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .road-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .road-item:hover { transform: translateY(-3px); border-color: var(--wine); }
+    .road-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--wine-soft); color: var(--wine);
+      font-weight: 800; font-size: 13px; margin-bottom: 10px;
+    }
+    .road-item h3 { font-size: 15px; color: var(--navy); margin-bottom: 6px; }
+    .road-item p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    /* 通用页面标题与卡片 */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .slide-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--wine);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .slide-title { font-size: 26px; font-weight: 800; color: var(--navy); }
+    .slide-sub { font-size: 13.5px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      font-size: 16px;
+      color: var(--navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li { font-size: 14px; line-height: 1.72; color: #313b47; }
+    .card ul { padding-left: 18px; }
+    .card li { margin-bottom: 6px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-wine { background: var(--wine-soft); color: var(--wine); }
+    .badge-teal { background: #e3f5f7; color: var(--teal); }
+    .badge-navy { background: #e8eef6; color: var(--navy); }
+    .badge-amber { background: #fdf1e2; color: var(--amber); }
+
+    /* 表格 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 6px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    th {
+      background: #f3f6fa;
+      color: var(--navy);
+      font-weight: 700;
+    }
+    tr.highlight td {
+      background: #fdf4f5;
+      font-weight: 700;
+      color: var(--wine-dark);
+    }
+    td:first-child, th:first-child { text-align: left; }
+
+    /* 图片容器 */
+    .img-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .img-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      cursor: zoom-in;
+      display: block;
+      margin: 0 auto;
+    }
+    .img-caption {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* 交互式热力图 */
+    .hm-grid {
+      display: grid;
+      grid-template-columns: 64px repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      user-select: none;
+    }
+    .hm-axis {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12.5px; font-weight: 700; color: var(--navy);
+      padding: 6px;
+    }
+    .hm-cell {
+      border-radius: 10px;
+      padding: 14px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s;
+      border: 2px solid transparent;
+    }
+    .hm-cell:hover { transform: scale(1.04); box-shadow: 0 6px 14px rgba(0,0,0,0.14); }
+    .hm-cell.best { border-color: #0b2545; box-shadow: 0 0 0 2px #fff inset; }
+    .hm-cell.selected { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+    /* 公式块 */
+    .formula-box {
+      background: #f7f9fc;
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 16px;
+      color: #102a48;
+      line-height: 1.6;
+    }
+    .callout {
+      background: #fff9f2;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    /* C 滑块控件 */
+    .slider-panel {
+      background: linear-gradient(180deg, #fbfcfe 0%, #f2f6fb 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 10px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--wine);
+      cursor: pointer;
+      margin: 10px 0;
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mini-stat {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .mini-stat .v { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .mini-stat .k { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .bar-bg {
+      height: 10px; background: #e3e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px;
+    }
+    .bar-fg { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Q&A 手风琴 */
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .qa-q {
+      padding: 13px 16px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14.5px;
+      background: #f8fafd;
+    }
+    .qa-a {
+      padding: 13px 16px;
+      font-size: 13.8px;
+      line-height: 1.72;
+      color: #303a46;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 图片放大 Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 30, 0.86);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 90vh;
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 12px 0 18px;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid, .roadmap, .grid-2, .grid-2-eq, .grid-3, .stat-row {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding: 30px 24px; }
+      .hero h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>计算机实践三 · SVM 大作业汇报</span>
+    </div>
+    <nav class="nav-pills" id="navPills"></nav>
+    <div class="controls">
+      <button class="btn" id="prevBtn">← 上一页</button>
+      <span id="pageIndicator" style="font-size:13px;color:var(--muted);min-width:44px;text-align:center;">1 / 7</span>
+      <button class="btn btn-primary" id="nextBtn">下一页 →</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stage">
+    <!-- ==================== Slide 1: 封面 ==================== -->
+    <section class="slide active" data-title="首页概览">
+      <div class="hero">
+        <div class="hero-tag">机器学习实践 · UCI Wine Quality (Red) · Support Vector Machine</div>
+        <h1>支持向量机（SVM）大作业实验汇报</h1>
+        <p>
+          基于 <strong>UCI 波尔图红酒品质数据集（1,599 样本 × 11 维理化指标）</strong>，系统完成防泄露数据标准化与切分、三类核函数性能对比、RBF 软间隔超参数网格调优（GridSearchCV），并结合拉格朗日对偶问题与 KKT 条件实证检验支持向量的稀疏性与惩罚系数 <em>C</em> 的调控机理。
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val">1,599 × 11</div>
+            <div class="kpi-label">UCI 红酒样本与理化特征（8:2 划分）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">77.19%</div>
+            <div class="kpi-label">调优后 RBF-SVM 测试集准确率（F1 77.81%）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">C=10, γ=0.1</div>
+            <div class="kpi-label">5 折网格搜索最优组合（CV 76.15%）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">730 / 1,279</div>
+            <div class="kpi-label">支持向量总数（占比 57.08%，验证稀疏性）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap">
+        <div class="road-item" onclick="goTo(1)">
+          <div class="road-num">01</div>
+          <h3>数据构建与防泄露预处理</h3>
+          <p>≥6 分为优质酒 (+1)，先 8:2 分层划分再 fit StandardScaler，杜绝数据泄露。</p>
+        </div>
+        <div class="road-item" onclick="goTo(2)">
+          <div class="road-num">02</div>
+          <h3>任务 1：三类核函数对比</h3>
+          <p>对比 Linear、Poly (d=3) 与 RBF 的准确率、F1-Score、耗时与非线性表达能力。</p>
+        </div>
+        <div class="road-item" onclick="goTo(3)">
+          <div class="road-num">03</div>
+          <h3>任务 2：交互式调参热力图</h3>
+          <p>5×5 网格搜索最优 (C, γ)，交互查看各格准确率，实证极端大 C / 大 γ 过拟合。</p>
+        </div>
+        <div class="road-item" onclick="goTo(4)">
+          <div class="road-num">04</div>
+          <h3>任务 3：支持向量与对偶性</h3>
+          <p>剖析 KKT 互补松弛条件与稀疏性，拖动 C 滑块直观验证支持向量数量变化规律。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Slide 2: 数据预处理 ==================== -->
+    <section class="slide" data-title="数据预处理">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Section 01 · Data Pipeline</div>
+          <div class="slide-title">数据集概况、二分类构建与防泄露标准化</div>
+        </div>
+        <div class="slide-sub">来源：sklearn.datasets.fetch_openml(name='wine-quality-red')</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="img-box">
+          <img src="outputs/fig1_eda_distribution.png" alt="数据分布与标准化效果" onclick="openLightbox(this.src)" />
+          <div class="img-caption">图 1：原始评分分布（左）、二分类比例（中）与 StandardScaler 标准化前后各特征标准差对比（右，点击可放大）</div>
+        </div>
+
+        <div class="card">
+          <h3>关键工程设计亮点 <span class="badge badge-wine">规范实践</span></h3>
+          <ul>
+            <li><strong>二分类标签转换</strong>：原始专家评分 3~8 分，将 <code>quality ≥ 6</code> 设为<strong>优质酒（+1，855 条，53.47%）</strong>，<code>&lt; 6</code> 设为<strong>普通酒（-1，744 条，46.53%）</strong>，正负样本近似均衡。</li>
+            <li><strong>防数据泄露（Data Leakage）顺序</strong>：严格遵循<strong>先 8:2 分层切分（<code>stratify=y, random_state=42</code>）</strong>得到 1,279 训练 / 320 测试样本，再<strong>仅用训练集拟合 <code>StandardScaler</code></strong>（<code>fit_transform(X_train)</code>），最后用相同均值/方差变换测试集（<code>transform(X_test)</code>）。</li>
+            <li><strong>为何 SVM 必须标准化？</strong>从图 1 右图可见，<code>total_sulfur_dioxide</code> 标准差高达 ~33，而 <code>density</code> 仅为 ~0.0019，相差超过 <strong>4 个数量级</strong>！SVM 依赖样本间欧氏距离 ‖x<sub>i</sub> - x<sub>j</sub>‖² 与内积，不标准化会导致大尺度特征主导超平面与高斯核计算。</li>
+            <li><strong>标准化数值校验</strong>：处理后训练集 11 维特征均值严格落在 <code>[-2.54e-15, 1.63e-14]</code>（≈0），方差严格为 <code>1.0000</code>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Slide 3: 任务 1 核函数对比 ==================== -->
+    <section class="slide" data-title="任务1 核函数对比">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Task 01 · Kernel Comparison</div>
+          <div class="slide-title">基础模型与三种核函数分类性能对比</div>
+        </div>
+        <div class="slide-sub">Linear vs Poly (degree=3) vs RBF（默认超参数 C=1, gamma='scale'）</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>实验结果对比表</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>核函数模型</th>
+                <th>训练准确率</th>
+                <th>测试准确率</th>
+                <th>测试 F1-Score</th>
+                <th>训练耗时</th>
+                <th>支持向量数</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Linear（线性核）</td>
+                <td>74.51%</td>
+                <td>74.38%</td>
+                <td>74.85%</td>
+                <td>36.18 ms</td>
+                <td>763</td>
+              </tr>
+              <tr>
+                <td>Poly（多项式核, d=3）</td>
+                <td>79.67%</td>
+                <td>76.25%</td>
+                <td>76.40%</td>
+                <td>29.51 ms</td>
+                <td>861</td>
+              </tr>
+              <tr class="highlight">
+                <td>RBF（高斯核） ★</td>
+                <td>79.36%</td>
+                <td>76.25%</td>
+                <td>76.40%</td>
+                <td>30.40 ms</td>
+                <td>777</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout" style="margin-top:16px;">
+            <strong>思考题：对于这 11 维表格数据，哪种核函数表现最好？为什么？</strong><br />
+            <strong>结论：综合最优为 RBF（高斯核）</strong>（默认参数即达最高测试准确率 76.25%、F1 76.40%，且相比 Poly 支持向量更少 777 vs 861，结构更紧凑；网格调优后进一步跃升至 <strong>77.19% / F1 77.81%</strong>）。<br />
+            <strong>原因分析：</strong>
+            1) 红酒品质受酸度、酒精、硫酸盐等指标的<strong>非线性协同效应</strong>影响，原始 11 维空间线性不可分，故 Linear 欠拟合（仅 74.38%）；<br />
+            2) RBF 核 <em>K(x,z) = exp(-γ‖x-z‖²)</em> 隐式映射到无限维空间，具备平滑局部响应特性，既能拟合复杂弯曲边界，又比高次 Poly 核对异常值和数值缩放更稳健；<br />
+            3) 仅需调节 (C, γ) 两个超参数，优化代价低、泛化上限更高。
+          </div>
+        </div>
+
+        <div class="img-box">
+          <img src="outputs/fig2_kernel_comparison.png" alt="任务1核函数对比图" onclick="openLightbox(this.src)" />
+          <div class="img-caption">图 2：三种核函数的测试集 Accuracy、F1-Score 及训练耗时对比（点击可放大）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Slide 4: 任务 2 交互式热力图与过拟合 ==================== -->
+    <section class="slide" data-title="任务2 超参数调优">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Task 02 · Soft Margin & GridSearchCV</div>
+          <div class="slide-title">RBF 核超参数调优：交互式热力图与过拟合实证</div>
+        </div>
+        <div>
+          <button class="btn" id="toggleHmViewBtn" onclick="toggleHmView()">切换查看 Python 原生热力图</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div id="interactiveHmWrap">
+            <h3>5 折交叉验证平均准确率热力图 (%) <span class="badge badge-teal">点击任意格子查看诊断</span></h3>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;">纵轴：惩罚系数 <strong>C</strong> ｜ 横轴：核参数 <strong>γ</strong> ｜ 深蓝框标注最优组合 (C=10, γ=0.1)</div>
+            <div class="hm-grid" id="hmGrid"></div>
+          </div>
+          <div id="staticHmWrap" style="display:none;">
+            <div class="img-box" style="border:none;padding:0;">
+              <img src="outputs/fig3_gridsearch_heatmap.png" alt="GridSearchCV 热力图" onclick="openLightbox(this.src)" />
+              <div class="img-caption">图 3：Matplotlib/Seaborn 生成的 5 折交叉验证准确率热力图（点击可放大）</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>当前选中超参数诊断 <span class="badge badge-navy" id="hmDiagBadge">最优平衡点</span></h3>
+          <div class="stat-row" style="grid-template-columns: repeat(3, 1fr); margin-bottom:14px;">
+            <div class="mini-stat"><div class="v" id="diagParam">C=10, γ=0.1</div><div class="k">超参数组合</div></div>
+            <div class="mini-stat"><div class="v" id="diagCv" style="color:var(--wine)">76.15%</div><div class="k">5 折 CV 准确率</div></div>
+            <div class="mini-stat"><div class="v" id="diagTrain" style="color:var(--teal)">86.45%</div><div class="k">CV 训练集准确率</div></div>
+          </div>
+          <p id="diagText" style="background:#f6f9fc;padding:10px 12px;border-radius:10px;font-size:13.3px;margin-bottom:14px;">
+            在 C=10、γ=0.1 处，软间隔容错率与 RBF 局部拟合半径达到最佳平衡，5 折交叉验证平均准确率最高（76.15%），独立测试集准确率达 77.19%。
+          </p>
+
+          <h3>极端大 C / 大 γ 过拟合实证（思考题验证）</h3>
+          <table>
+            <thead>
+              <tr><th>实验情形</th><th>训练 Acc</th><th>测试 Acc</th><th>泛化差距</th><th>SV 数</th></tr>
+            </thead>
+            <tbody>
+              <tr class="highlight"><td>最优 (C=10, γ=0.1)</td><td>86.47%</td><td>77.19%</td><td>+9.29%</td><td>730</td></tr>
+              <tr><td>极大 C (10000, 0.1)</td><td>99.92%</td><td>76.25%</td><td>+23.67%</td><td>584</td></tr>
+              <tr><td>极大 γ (10, 10)</td><td>100.00%</td><td>66.25%</td><td>+33.75%</td><td>1121</td></tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            <strong>核心机理：</strong>极大 <strong>C</strong> 使软间隔退化为“硬间隔”，强行拟合噪声点；极大 <strong>γ</strong> 令高斯核宽度 σ=1/√(2γ) 急剧收缩，每个样本周围形成孤立“小岛”死记硬背训练集——两者均导致严重<strong>过拟合</strong>！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Slide 5: 任务 3 支持向量与对偶稀疏性 ==================== -->
+    <section class="slide" data-title="任务3 支持向量与对偶">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Task 03 · Core Bonus · Dual Problem & Sparsity</div>
+          <div class="slide-title">支持向量分布、对偶稀疏性与参数 C 动态演示</div>
+        </div>
+        <div class="slide-sub">基于最优模型 (C=10, γ=0.1) 全训练集重训（N<sub>train</sub> = 1,279）</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>最优模型支持向量统计结果 <span class="badge badge-wine">核心加分项</span></h3>
+          <div class="stat-row">
+            <div class="mini-stat"><div class="v" style="color:var(--wine)">730</div><div class="k">支持向量总数</div></div>
+            <div class="mini-stat"><div class="v">57.08%</div><div class="k">占训练集比例</div></div>
+            <div class="mini-stat"><div class="v" style="color:var(--wine)">378</div><div class="k">优质酒 (+1) SV</div></div>
+            <div class="mini-stat"><div class="v" style="color:var(--navy)">352</div><div class="k">普通酒 (-1) SV</div></div>
+          </div>
+          <p style="margin-top:10px;font-size:13.3px;color:var(--muted);">
+            进一步剖析对偶乘子 α<sub>i</sub>：其中 <strong>308 个</strong>为自由支持向量（0 &lt; α<sub>i</sub> &lt; C，恰好位于间隔边界上），<strong>422 个</strong>为边界/松弛支持向量（α<sub>i</sub> = C，落入间隔带内或被误分）；其余 <strong>549 个非支持向量（42.92%）</strong> 的 α<sub>i</sub> 严格为 0，对模型完全无贡献。
+          </p>
+
+          <div class="formula-box">
+            <strong>对偶权重与 KKT 互补松弛条件（课件 Page 15/19）：</strong><br />
+            w = ∑<sub>i=1..m</sub> α<sub>i</sub> y<sub>i</sub> φ(x<sub>i</sub>) &nbsp;&nbsp;⇒&nbsp;&nbsp; f(x) = ∑<sub>i ∈ SV</sub> α<sub>i</sub> y<sub>i</sub> K(x<sub>i</sub>, x) + b<br />
+            α<sub>i</sub> · [ y<sub>i</sub> f(x<sub>i</sub>) − 1 + ξ<sub>i</sub> ] = 0, &nbsp;&nbsp; 0 ≤ α<sub>i</sub> ≤ C
+          </div>
+          <ul>
+            <li><strong>为何只依赖支持向量？</strong>正确分类且严格在间隔外的样本满足 y<sub>i</sub>f(x<sub>i</sub>) &gt; 1、ξ<sub>i</sub> = 0，由 KKT 互补松弛条件必有 <strong>α<sub>i</sub> = 0</strong>，自动从决策函数中消失。</li>
+            <li><strong>体现什么数学性质？</strong><strong>解的稀疏性（Sparsity）</strong>——推理仅需存储支持向量，降低存储与计算复杂度，且对远离边界样本的扰动天然鲁棒。</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>思考题 (c) 交互式实证：调小 C，支持向量变多还是变少？</h3>
+          <p style="font-size:13.5px;margin-bottom:6px;">拖动下方滑块切换真实实验测得的 <strong>C</strong> 值（固定 γ = 0.1），观察支持向量占比与准确率变化：</p>
+
+          <div class="slider-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-weight:700;color:var(--navy);">当前惩罚系数 C = <span id="cValDisplay" style="color:var(--wine);font-size:20px;">10</span></span>
+              <span class="badge badge-teal" id="cStatusBadge">交叉验证最优值</span>
+            </div>
+            <input type="range" id="cSlider" min="0" max="9" step="1" value="6" />
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);">
+              <span>0.01 (极宽软间隔)</span><span>1</span><span>10 (最优)</span><span>500 (趋近硬间隔)</span>
+            </div>
+
+            <div style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+                <span>支持向量占比（<span id="svCountTxt">730</span> / 1,279）</span>
+                <span id="svPctTxt" style="color:var(--wine);">57.08%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fg" id="svBar" style="width:57.08%;background:var(--wine);"></div></div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+                <span>训练集准确率</span>
+                <span id="trAccTxt" style="color:var(--navy);">86.47%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fg" id="trBar" style="width:86.47%;background:var(--navy);"></div></div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+                <span>独立测试集准确率</span>
+                <span id="teAccTxt" style="color:var(--teal);">77.19%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fg" id="teBar" style="width:77.19%;background:var(--teal);"></div></div>
+            </div>
+          </div>
+
+          <div class="callout">
+            <strong>结论：将 C 调小时，支持向量数量会单调变多！</strong><br />
+            实验显示：C 从 500 降至 10 再降至 0.01，支持向量数从 <strong>616 个（48.16%）→ 730 个（57.08%）→ 1,192 个（93.20%）</strong>。原因：C 越小，对松弛变量 ξ<sub>i</sub> 惩罚越轻，模型倾向于拉宽间隔 2/‖w‖，导致更多样本落入间隔带内获得非零 α<sub>i</sub>。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Slide 6: 几何直观与结果评估 ==================== -->
+    <section class="slide" data-title="可视化与评估">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Section 05 · Visual Intuition & Evaluation</div>
+          <div class="slide-title">参数曲线、测试集混淆矩阵与 PCA 二维决策边界</div>
+        </div>
+        <div class="slide-sub">直观展示高维非线性间隔带与最终泛化表现（点击图片可全屏放大）</div>
+      </div>
+
+      <div class="grid-2-eq">
+        <div class="img-box">
+          <img src="outputs/fig4_c_vs_support_vectors.png" alt="C与支持向量曲线及混淆矩阵" onclick="openLightbox(this.src)" />
+          <div class="img-caption">图 4：左图为 C 变化时支持向量占比（单调递减）与训练/测试准确率曲线；右图为最优模型混淆矩阵（TN=119, FP=30, FN=43, TP=128）</div>
+        </div>
+
+        <div class="img-box">
+          <img src="outputs/fig5_pca_decision_boundary.png" alt="PCA二维决策边界" onclick="openLightbox(this.src)" />
+          <div class="img-caption">图 5：经 PCA 降维至 2D（累计方差解释率 45.1%）后的 RBF 决策边界（实线 f=0）与间隔边界（虚线 f=±1），黑圈为支持向量</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Slide 7: 思考题总览与答辩准备 ==================== -->
+    <section class="slide" data-title="总结与答辩Q&A">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Section 06 · Summary & Defense Q&A</div>
+          <div class="slide-title">作业核心结论与老师现场提问速查卡</div>
+        </div>
+        <div class="slide-sub">完整代码可一键复现：python svm_wine_quality.py / svm_wine_quality.ipynb</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>老师高频追问 & 高分回答思路</h3>
+
+          <div class="qa-item">
+            <div class="qa-q">Q1：为什么不能先对全数据集 StandardScaler，再 train_test_split？</div>
+            <div class="qa-a">
+              如果在划分前做标准化，测试集的均值和方差就会参与训练集的缩放，造成<strong>数据泄露（Data Leakage）</strong>，使测试评估偏乐观。正确做法是先划分，再仅在训练集上 <code>fit_transform</code>，测试集复用训练集的均值与方差进行 <code>transform</code>。
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-q">Q2：教科书说支持向量只有“少数几个”，为什么本实验占比高达 57.08%？</div>
+            <div class="qa-a">
+              这正是真实数据与理想可分数据的核心区别！红酒数据中 <strong>5 分（681 条）与 6 分（638 条）合计占 82.5%</strong>，专家主观打分在 5/6 分交界处存在大量重叠与噪声。为了在不严重过拟合的前提下实现软间隔分类，大量边界模糊样本会落入间隔带内成为松弛支持向量（α<sub>i</sub>=C 占 422 个）；即便如此，仍有 <strong>42.92%（549 个）</strong> 样本 α<sub>i</sub>=0，依然充分验证了解的稀疏性。
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-q">Q3：任务 1 中 Poly(d=3) 和 RBF 测试准确率相同，为何仍推荐 RBF？</div>
+            <div class="qa-a">
+              一方面，默认参数下 RBF 支持向量数更少（777 vs 861），模型更紧凑；另一方面，RBF 核具有平移不变性和有界核值（∈(0,1]），对离群特征值不敏感，且仅需调节 (C, γ) 两个超参数，调参后测试集准确率提升至 <strong>77.19%</strong>、F1 提升至 <strong>77.81%</strong>，综合表现与稳定性均最优。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>最终交付成果清单</h3>
+          <ul>
+            <li><strong><code>svm_wine_quality.py</code></strong>：规范模块化 Python 脚本，内含 OpenML 自动获取（兼容 <code>liac-arff</code> 解析器）与本地 CSV 离线兜底，一键复现全部 3 大任务与 5 张高清论文级图表。</li>
+            <li><strong><code>svm_wine_quality.ipynb</code></strong>：已完整执行并内嵌运行输出与思考题解答的交互式 Jupyter Notebook，适合现场逐格运行演示。</li>
+            <li><strong><code>presentation.html</code></strong>：当前交互式演示汇报页面（支持键盘翻页、热力图点击诊断、C 滑块联动演示与图片放大）。</li>
+            <li><strong><code>report.md</code></strong>：完整文字版实验报告，包含全部实验数据、理论公式推导与思考题详细解答。</li>
+          </ul>
+
+          <div class="callout" style="margin-top:16px;background:#edf6f8;border-left-color:var(--teal);">
+            <strong>现场演示建议流程（3~5 分钟拿高分）：</strong><br />
+            1. 打开本页 <strong>Slide 1~3</strong>，快速展示预处理防泄露细节与三核对比表（1 分钟）；<br />
+            2. 在 <strong>Slide 4</strong> 点击热力图最优格与右上角极端格，直观解释过拟合机理（1 分钟）；<br />
+            3. 在 <strong>Slide 5</strong> 拖动 <strong>C 滑块</strong>，当场演示“调小 C 支持向量变多”并结合 KKT 条件总结稀疏性（1.5 分钟）；<br />
+            4. 如有需要，切到 <code>svm_wine_quality.ipynb</code> 展示代码结构并现场复现结果（0.5 分钟）。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-hint">键盘快捷键：← / → 或 Space 翻页 ｜ 点击任意实验图表可全屏放大查看</div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="放大预览" />
+  </div>
+
+  <script>
+    // ==================== 真实实验数据（来自 outputs/results.json） ====================
+    const C_LIST = [0.01, 0.1, 1, 10, 100];
+    const G_LIST = [0.001, 0.01, 0.1, 1, 10];
+    const CV_MATRIX = [
+      [53.48, 53.48, 53.48, 53.48, 53.48],
+      [53.48, 73.42, 74.28, 53.48, 53.48],
+      [73.26, 74.59, 75.76, 75.76, 63.88],
+      [73.73, 75.76, 76.15, 74.98, 64.50],
+      [74.36, 76.00, 74.98, 74.98, 64.50]
+    ];
+    const TR_MATRIX = [
+      [53.48, 53.48, 53.48, 53.48, 53.48],
+      [53.48, 73.77, 76.04, 53.52, 53.48],
+      [73.53, 75.65, 80.04, 96.66, 100.00],
+      [74.36, 77.11, 86.45, 99.80, 100.00],
+      [75.66, 79.57, 94.49, 100.00, 100.00]
+    ];
+
+    const C_SWEEP = [
+      { C: 0.01, n_sv: 1192, pct: 93.20, tr: 56.29, te: 55.00, tag: "严重欠拟合（几乎全员成支持向量）" },
+      { C: 0.05, n_sv: 1020, pct: 79.75, tr: 74.67, te: 71.25, tag: "偏欠拟合（间隔很宽）" },
+      { C: 0.1,  n_sv: 934,  pct: 73.03, tr: 76.39, te: 73.75, tag: "较强正则化（软间隔较宽）" },
+      { C: 0.5,  n_sv: 804,  pct: 62.86, tr: 78.89, te: 75.00, tag: "温和正则化" },
+      { C: 1,    n_sv: 780,  pct: 60.99, tr: 79.75, te: 76.25, tag: "默认基线参数" },
+      { C: 5,    n_sv: 742,  pct: 58.01, tr: 83.58, te: 75.00, tag: "接近最优区间" },
+      { C: 10,   n_sv: 730,  pct: 57.08, tr: 86.47, te: 77.19, tag: "5 折交叉验证最优值 ★" },
+      { C: 50,   n_sv: 688,  pct: 53.79, tr: 91.09, te: 78.44, tag: "拟合增强（泛化差距扩大至 12.7%）" },
+      { C: 100,  n_sv: 665,  pct: 51.99, tr: 93.28, te: 77.81, tag: "开始明显过拟合（训练 93.3%）" },
+      { C: 500,  n_sv: 616,  pct: 48.16, tr: 98.20, te: 78.12, tag: "重度过拟合（训练逼近 100%）" }
+    ];
+
+    // ==================== 幻灯片导航 ====================
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const navPills = document.getElementById("navPills");
+    const pageIndicator = document.getElementById("pageIndicator");
+    const progressFill = document.getElementById("progressFill");
+    let current = 0;
+
+    slides.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "nav-pill" + (idx === 0 ? " active" : "");
+      btn.textContent = `${idx + 1}. ${s.dataset.title}`;
+      btn.onclick = () => goTo(idx);
+      navPills.appendChild(btn);
+    });
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      Array.from(navPills.children).forEach((p, i) => p.classList.toggle("active", i === current));
+      pageIndicator.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("prevBtn").onclick = () => goTo(current - 1);
+    document.getElementById("nextBtn").onclick = () => goTo(current + 1);
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("lightbox").classList.contains("open")) {
+        if (e.key === "Escape") closeLightbox();
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "PageDown") goTo(current + 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") goTo(current - 1);
+    });
+
+    // ==================== 交互式热力图构建 ====================
+    const hmGrid = document.getElementById("hmGrid");
+    function scoreColor(val) {
+      // 映射 53..77 到浅黄 -> 橙红 -> 深红酒色
+      const t = Math.max(0, Math.min(1, (val - 53) / (77 - 53)));
+      const r = Math.round(253 - t * 118);
+      const g = Math.round(244 - t * 218);
+      const b = Math.round(205 - t * 170);
+      return { bg: `rgb(${r},${g},${b})`, fg: t > 0.55 ? "#ffffff" : "#222222" };
+    }
+
+    // 表头
+    hmGrid.appendChild(Object.assign(document.createElement("div"), { className: "hm-axis", textContent: "C \\ γ" }));
+    G_LIST.forEach(g => {
+      hmGrid.appendChild(Object.assign(document.createElement("div"), { className: "hm-axis", textContent: g }));
+    });
+
+    const cellEls = [];
+    C_LIST.forEach((c, r) => {
+      hmGrid.appendChild(Object.assign(document.createElement("div"), { className: "hm-axis", textContent: c }));
+      G_LIST.forEach((g, col) => {
+        const val = CV_MATRIX[r][col];
+        const { bg, fg } = scoreColor(val);
+        const cell = document.createElement("div");
+        cell.className = "hm-cell" + (c === 10 && g === 0.1 ? " best selected" : "");
+        cell.style.background = bg;
+        cell.style.color = fg;
+        cell.textContent = val.toFixed(2);
+        cell.onclick = () => selectCell(r, col, cell);
+        hmGrid.appendChild(cell);
+        cellEls.push(cell);
+      });
+    });
+
+    function selectCell(r, col, el) {
+      cellEls.forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      const c = C_LIST[r], g = G_LIST[col];
+      const cv = CV_MATRIX[r][col], tr = TR_MATRIX[r][col];
+      const gap = (tr - cv).toFixed(2);
+      document.getElementById("diagParam").textContent = `C=${c}, γ=${g}`;
+      document.getElementById("diagCv").textContent = `${cv.toFixed(2)}%`;
+      document.getElementById("diagTrain").textContent = `${tr.toFixed(2)}%`;
+
+      const badge = document.getElementById("hmDiagBadge");
+      const text = document.getElementById("diagText");
+      if (c === 10 && g === 0.1) {
+        badge.textContent = "最优平衡点 ★";
+        badge.className = "badge badge-wine";
+        text.textContent = "在 C=10、γ=0.1 处，软间隔容错与 RBF 局部拟合能力达到最佳平衡，5 折交叉验证平均准确率最高（76.15%），测试集达 77.19%。";
+      } else if (cv < 55) {
+        badge.textContent = "严重欠拟合";
+        badge.className = "badge badge-amber";
+        text.textContent = `C=${c} 过小或 γ 极端失配，模型退化为几乎全预测多数类（优质酒占 53.47%），训练与验证准确率均为 ${cv.toFixed(2)}%，完全无法提取有效边界。`;
+      } else if (tr - cv >= 20) {
+        badge.textContent = "严重过拟合";
+        badge.className = "badge badge-wine";
+        text.textContent = `训练集准确率高达 ${tr.toFixed(2)}%，但 5 折交叉验证骤降至 ${cv.toFixed(2)}%（差距 ${gap}%）！说明决策边界过度贴合训练样本局部噪声，泛化能力严重受损。`;
+      } else if (tr - cv >= 12) {
+        badge.textContent = "轻中度过拟合";
+        badge.className = "badge badge-amber";
+        text.textContent = `训练集准确率 ${tr.toFixed(2)}% 明显高于验证集 ${cv.toFixed(2)}%（差距 ${gap}%），模型复杂度偏高，泛化表现弱于最优组合。`;
+      } else {
+        badge.textContent = "较稳健区域";
+        badge.className = "badge badge-teal";
+        text.textContent = `训练准确率 ${tr.toFixed(2)}%，交叉验证 ${cv.toFixed(2)}%（差距仅 ${gap}%），模型泛化较稳健，但表达能力略低于最优组合 (C=10, γ=0.1)。`;
+      }
+    }
+
+    let showingStaticHm = false;
+    function toggleHmView() {
+      showingStaticHm = !showingStaticHm;
+      document.getElementById("interactiveHmWrap").style.display = showingStaticHm ? "none" : "block";
+      document.getElementById("staticHmWrap").style.display = showingStaticHm ? "block" : "none";
+      document.getElementById("toggleHmViewBtn").textContent = showingStaticHm ? "切换回交互式可点击热力图" : "切换查看 Python 原生热力图";
+    }
+
+    // ==================== C 滑块联动 ====================
+    const cSlider = document.getElementById("cSlider");
+    function updateCSweep(idx) {
+      const item = C_SWEEP[idx];
+      document.getElementById("cValDisplay").textContent = item.C;
+      document.getElementById("cStatusBadge").textContent = item.tag;
+      document.getElementById("svCountTxt").textContent = item.n_sv;
+      document.getElementById("svPctTxt").textContent = `${item.pct.toFixed(2)}%`;
+      document.getElementById("svBar").style.width = `${item.pct}%`;
+      document.getElementById("trAccTxt").textContent = `${item.tr.toFixed(2)}%`;
+      document.getElementById("trBar").style.width = `${item.tr}%`;
+      document.getElementById("teAccTxt").textContent = `${item.te.toFixed(2)}%`;
+      document.getElementById("teBar").style.width = `${item.te}%`;
+    }
+    cSlider.addEventListener("input", (e) => updateCSweep(Number(e.target.value)));
+    updateCSweep(6);
+
+    // ==================== Lightbox 放大 ====================
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+  </script>
+</body>
+</html>

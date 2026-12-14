@@ -1,4 +1,4 @@
-# 🍷 支持向量机（SVM）：UCI 红酒品质二分类与对偶稀疏性研究
+# 🍷 支持向量机（SVM）大作业：UCI 红酒品质二分类与对偶稀疏性研究
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9+-F7931E?logo=scikit-learn&logoColor=white)
@@ -6,7 +6,7 @@
 ![Accuracy](https://img.shields.io/badge/Test%20Accuracy-77.19%25-0A7E8C)
 ![F1-Score](https://img.shields.io/badge/F1--Score-77.81%25-14365D)
 
-本项目是《支持向量机（SVM）》的完整工程实现与可视化分析仓库。基于网络公开的 **UCI 波尔图红酒品质数据集（Wine Quality - Red）**，系统完成了从**防泄露数据预处理**、**三类核函数性能对比**、**RBF 软间隔超参数网格调优（GridSearchCV）**到**拉格朗日对偶问题与支持向量稀疏性实证**的全流程实验，并配套提供**交互式课堂汇报网页**与**可直接运行的 Jupyter Notebook**。
+本项目是**《计算机实践三：支持向量机（SVM）大作业》**的完整工程实现与可视化分析仓库。基于网络公开的 **UCI 波尔图红酒品质数据集（Wine Quality - Red）**，系统完成了从**防泄露数据预处理**、**三类核函数性能对比**、**RBF 软间隔超参数网格调优（GridSearchCV）**到**拉格朗日对偶问题与支持向量稀疏性实证**的全流程实验，并配套提供**交互式课堂汇报网页**与**可直接运行的 Jupyter Notebook**。
 
 ---
 
@@ -212,3 +212,19 @@ jupyter notebook svm_wine_quality.ipynb
 
 - UCI Machine Learning Repository: [Wine Quality Dataset](https://archive.ics.uci.edu/dataset/186/wine+quality)
 - Scikit-learn Documentation: [`sklearn.svm.SVC`](https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVC.html), [`sklearn.model_selection.GridSearchCV`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html)
+
+---
+
+## 🌟 七、拓展进阶实验：SVM 精度优化（77.19% → 80.63%）
+
+> 本模块为**独立增量内容**（完整保留上方原作业实验与代码不变），详细原理与完整实验记录请见 [OPTIMIZATION.md](OPTIMIZATION.md)，复现脚本见 [svm_optimization_demo.py](svm_optimization_demo.py)。
+
+在严格保持同一份 8:2 测试集划分、零数据泄露（全部变换封装于 `Pipeline` 内仅靠训练集 10 折交叉验证选优）的前提下，通过**特征偏度诊断（`chlorides` 偏度 5.64、`residual_sugar` 4.50）→ `Yeo-Johnson` 正态化 → 酿酒化学领域比值特征工程 → 多视角纯 SVM 软投票集成**，取得显著提升：
+
+| 优化阶段 | 交叉验证 (CV) | 测试集准确率 | 测试集 F1-Score | 相对基线提升 |
+| :--- | :---: | :---: | :---: | :---: |
+| 原作业基线 (`StandardScaler` + 粗网格) | 76.15% | 77.19% | 77.81% | — |
+| 领域化学特征 + `Yeo-Johnson`（单 RBF-SVM） | **78.97%** | **80.31%** | **81.84%** | **+3.12% Acc / +4.03% F1** |
+| 多视角纯 SVM 软投票集成（4-SVM Ensemble） | 78.74% | **80.63%** | **82.08%** | **+3.44% Acc / +4.27% F1** |
+
+![SVM精度优化进阶实验对比](outputs/fig6_optimization_comparison.png)

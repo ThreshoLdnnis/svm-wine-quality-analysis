@@ -6,7 +6,7 @@
 ![Accuracy](https://img.shields.io/badge/Test%20Accuracy-77.19%25-0A7E8C)
 ![F1-Score](https://img.shields.io/badge/F1--Score-77.81%25-14365D)
 
-本项目是**《计算机实践三：支持向量机（SVM）大作业》**的完整工程实现与可视化分析仓库。基于网络公开的 **UCI 波尔图红酒品质数据集（Wine Quality - Red）**，系统完成了从**防泄露数据预处理**、**三类核函数性能对比**、**RBF 软间隔超参数网格调优（GridSearchCV）**到**拉格朗日对偶问题与支持向量稀疏性实证**的全流程实验，并配套提供**交互式课堂汇报网页**与**可直接运行的 Jupyter Notebook**。
+本项目是《支持向量机（SVM）》的完整工程实现与可视化分析仓库。基于网络公开的 **UCI 波尔图红酒品质数据集（Wine Quality - Red）**，系统完成了从**防泄露数据预处理**、**三类核函数性能对比**、**RBF 软间隔超参数网格调优（GridSearchCV）**到**拉格朗日对偶问题与支持向量稀疏性实证**的全流程实验，并配套提供**交互式课堂汇报网页**与**可直接运行的 Jupyter Notebook**。
 
 ---
 

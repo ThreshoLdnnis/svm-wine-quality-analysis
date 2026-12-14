@@ -1,4 +1,4 @@
-# 🍷 支持向量机（SVM）大作业：UCI 红酒品质二分类与对偶稀疏性研究
+# 🍷 支持向量机（SVM）：UCI 红酒品质二分类与对偶稀疏性研究
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9+-F7931E?logo=scikit-learn&logoColor=white)
